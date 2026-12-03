@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>ASL Tutor Glove</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    :root,[data-theme="light"]{
+      --bg:        #f0f4f8;
+      --surface:   #ffffff;
+      --card:      #ffffff;
+      --card-hover:#f8faff;
+      --border:    rgba(30,80,160,0.12);
+      --border2:   rgba(30,80,160,0.2);
+      --text:      #0f1f3d;
+      --muted:     #6b82a0;
+      --shadow:    0 2px 12px rgba(30,80,160,0.08), 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 32px rgba(30,80,160,0.12);
+      --teal:      #0099cc;
+      --violet:    #7c3aed;
+      --amber:     #d97706;
+      --green:     #16a34a;
+      --red:       #dc2626;
+      --blue:      #2563eb;
+      --pink:      #db2777;
+      --orange:    #ea580c;
+      --asl-color: #0099cc;
+      --asl-glow:  rgba(0,153,204,0.15);
+    }
+    [data-theme="dark"]{
+      --bg:        #060c18;
+      --surface:   #0b1525;
+      --card:      #0f1e35;
+      --card-hover:#121f32;
+      --border:    rgba(80,160,255,0.1);
+      --border2:   rgba(80,160,255,0.18);
+      --text:      #ddeeff;
+      --muted:     #5878a0;
+      --shadow:    0 2px 12px rgba(0,0,0,0.3);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+      --teal:      #00e5cc;
+      --violet:    #a78bfa;
+      --amber:     #fbbf24;
+      --green:     #22c55e;
+      --red:       #ef4444;
+      --blue:      #60a5fa;
+      --pink:      #f472b6;
+      --orange:    #fb923c;
+      --asl-color: #00e5cc;
+      --asl-glow:  rgba(0,229,204,0.2);
+    }
+
+    /* ── Base ──────────────────────────────────────────────────────────────── */
+    html,body{min-height:100vh;background:var(--bg);color:var(--text);transition:background .35s,color .35s;font-size:14px;line-height:1.5}
+    body{font-family:'Inter',sans-serif}
+    [data-lang="ta"] body,
+    [data-lang="ta"] .f-name,
+    [data-lang="ta"] .sec-title,
+    [data-lang="ta"] .asl-label,
+    [data-lang="ta"] .brand h1,
+    [data-lang="ta"] .hand-title,
+    [data-lang="ta"] .asl-conf,
+    [data-lang="ta"] .finger-name,
+    [data-lang="ta"] .badge,
+    [data-lang="ta"] .btn,
+    [data-lang="ta"] .update-ts,
+    [data-lang="ta"] .temp-label
+    {font-family:'Noto Sans Tamil','Inter',sans-serif}
+
+    [data-theme="light"] body{
+      background:linear-gradient(135deg,#eef4ff 0%,#f5f0ff 50%,#fff5f0 100%);
+      min-height:100vh;
+    }
+    [data-theme="dark"] body{
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 5%,rgba(0,90,200,0.13) 0%,transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 90%,rgba(120,0,220,0.1) 0%,transparent 70%),
+        var(--bg);
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .page{max-width:1240px;margin:0 auto;padding:20px 20px 50px}
+
+    /* ── Header ────────────────────────────────────────────────────────────── */
+    .header{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:20px;flex-wrap:wrap;gap:12px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:16px;padding:14px 18px;
+      box-shadow:var(--shadow);
+    }
+    .brand h1{font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;color:var(--text)}
+    .brand h1 .hi{color:var(--teal)}
+    .brand .sub{font-size:0.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+    .hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+    /* ── Language + Theme tabs ─────────────────────────────────────────────── */
+    .control-strip{
+      display:flex;align-items:center;gap:6px;
+      background:var(--bg);border:1px solid var(--border);
+      border-radius:10px;padding:3px;
+    }
+    .tab-btn{
+      padding:5px 12px;border-radius:7px;font-size:0.72rem;font-weight:700;
+      border:none;cursor:pointer;background:transparent;color:var(--muted);
+      transition:all .2s;letter-spacing:0.3px;
+    }
+    .tab-btn.active{background:var(--card);color:var(--teal);box-shadow:var(--shadow);border:1px solid var(--border)}
+    .tab-sep{width:1px;height:18px;background:var(--border);flex-shrink:0}
+
+    /* Theme toggle */
+    .theme-toggle{
+      padding:5px 10px;border-radius:7px;font-size:0.8rem;border:1px solid var(--border);
+      cursor:pointer;background:var(--card);color:var(--muted);transition:all .2s;
+    }
+    .theme-toggle:hover{color:var(--text);border-color:var(--teal)}
+
+    /* Port selector */
+    .port-box{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px 8px}
+    .port-label-txt{font-size:0.62rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+    select.port-sel{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 7px;border-radius:6px;cursor:pointer;outline:none;min-width:130px;transition:border-color .2s}
+    select.port-sel:focus{border-color:var(--teal)}
+    select.port-sel option{background:var(--card)}
+    .btn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:7px;font-size:0.72rem;font-weight:700;letter-spacing:0.3px;border:1px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .btn-conn{background:rgba(0,153,204,0.1);border-color:rgba(0,153,204,0.3);color:var(--blue)}
+    [data-theme="dark"] .btn-conn{background:rgba(0,229,204,0.1);border-color:rgba(0,229,204,0.3);color:var(--teal)}
+    .btn-conn:hover{background:rgba(0,153,204,0.18);box-shadow:0 0 12px rgba(0,153,204,0.15)}
+    .btn-disc{background:rgba(220,38,38,0.08);border-color:rgba(220,38,38,0.25);color:var(--red)}
+    .btn-disc:hover{background:rgba(220,38,38,0.15)}
+    .btn-ref{background:transparent;border-color:var(--border);color:var(--muted);padding:5px 8px}
+    .btn-ref:hover{color:var(--text)}
+    .btn:disabled{opacity:.4;cursor:not-allowed}
+
+    /* Status badge */
+    .badge{display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:999px;font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;border:1px solid transparent;transition:all .4s;white-space:nowrap}
+    .badge.live{background:rgba(22,163,74,0.1);border-color:rgba(22,163,74,0.3);color:var(--green)}
+    .badge.connecting{background:rgba(217,119,6,0.1);border-color:rgba(217,119,6,0.28);color:var(--amber)}
+    .badge.disconnected{background:rgba(220,38,38,0.08);border-color:rgba(220,38,38,0.25);color:var(--red)}
+    .badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .badge.live .dot{animation:pulse 1.4s ease infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+
+    /* ── Card base ─────────────────────────────────────────────────────────── */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);transition:background .35s,border-color .35s,box-shadow .35s}
+
+    /* ── ASL Hero ──────────────────────────────────────────────────────────── */
+    .asl-hero{display:flex;align-items:stretch;gap:14px;margin-bottom:14px}
+    .asl-letter-card{
+      flex:0 0 210px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:22px 16px;position:relative;overflow:hidden;
+    }
+    .asl-letter-card::before{
+      content:'';position:absolute;inset:0;border-radius:inherit;
+      background:radial-gradient(ellipse 80% 70% at 50% 50%,var(--asl-glow) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .asl-label{font-size:0.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;text-align:center}
+    .asl-big{
+      font-size:8.5rem;font-weight:900;font-family:'JetBrains Mono',monospace;
+      line-height:1;color:var(--asl-color);
+      text-shadow:0 2px 20px var(--asl-glow);
+      transition:all .25s ease;
+    }
+    .asl-big.unknown{color:var(--muted);text-shadow:none;font-size:6rem}
+    .asl-conf{margin-top:10px;font-size:0.68rem;color:var(--muted);text-align:center}
+    .asl-conf span{color:var(--asl-color);font-weight:700}
+
+    /* Hand visual */
+    .hand-card{flex:1;padding:18px 22px}
+    .hand-title{font-size:0.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .fingers-visual{display:flex;gap:12px;align-items:flex-end;height:130px;padding-bottom:6px}
+    .finger-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+    .finger-bar-track{flex:1;width:30px;background:rgba(0,0,0,0.06);border-radius:7px;position:relative;overflow:hidden;max-height:110px;min-height:55px}
+    [data-theme="dark"] .finger-bar-track{background:rgba(255,255,255,0.06)}
+    .finger-bar-fill{position:absolute;bottom:0;width:100%;border-radius:7px;transition:height .25s cubic-bezier(.4,0,.2,1)}
+    .fc-thumb  .finger-bar-fill{background:linear-gradient(to top,var(--teal),rgba(0,153,204,0.2))}
+    .fc-index  .finger-bar-fill{background:linear-gradient(to top,var(--violet),rgba(124,58,237,0.2))}
+    .fc-middle .finger-bar-fill{background:linear-gradient(to top,var(--blue),rgba(37,99,235,0.2))}
+    .fc-ring   .finger-bar-fill{background:linear-gradient(to top,var(--pink),rgba(219,39,119,0.2))}
+    .fc-pinky  .finger-bar-fill{background:linear-gradient(to top,var(--amber),rgba(217,119,6,0.2))}
+    .finger-name{font-size:0.6rem;font-weight:600;color:var(--muted);text-align:center}
+    .finger-val{font-size:0.68rem;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);text-align:center}
+
+    /* ── 5 Finger Cards ────────────────────────────────────────────────────── */
+    .finger-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+    .f-card{padding:14px 12px;transition:border-color .3s,box-shadow .3s,transform .2s}
+    .f-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+    .f-card.fc-thumb {--accent:var(--teal)}
+    .f-card.fc-index {--accent:var(--violet)}
+    .f-card.fc-middle{--accent:var(--blue)}
+    .f-card.fc-ring  {--accent:var(--pink)}
+    .f-card.fc-pinky {--accent:var(--amber)}
+    .f-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+    .f-name{font-size:0.6rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+    .f-raw{font-size:1.85rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--text);line-height:1;margin-bottom:8px}
+
+    /* Arc gauge */
+    .arc-wrap{position:relative;height:42px}
+    .arc-svg{width:100%;height:100%}
+    .arc-track{stroke-linecap:round}
+    [data-theme="light"] .arc-track{stroke:rgba(0,0,0,0.08)}
+    [data-theme="dark"]  .arc-track{stroke:rgba(255,255,255,0.06)}
+    .arc-fill{stroke-linecap:round;transition:stroke-dashoffset .35s cubic-bezier(.4,0,.2,1)}
+    .arc-min,.arc-max{position:absolute;bottom:0;font-size:0.54rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+    .arc-min{left:0}.arc-max{right:0}
+
+    /* ── IMU + Temp ────────────────────────────────────────────────────────── */
+    .bottom-row{display:grid;grid-template-columns:1fr 1fr 190px;gap:12px}
+    .imu-card{padding:16px}
+    .sec-title{font-size:0.62rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+    .axis-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+    .axis-row:last-child{margin-bottom:0}
+    .ax-letter{width:16px;font-size:0.68rem;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+    .axis-x .ax-letter{color:var(--teal)}.axis-y .ax-letter{color:var(--violet)}.axis-z .ax-letter{color:var(--amber)}
+    .ax-val{width:72px;font-size:0.78rem;font-family:'JetBrains Mono',monospace;font-weight:600;flex-shrink:0;color:var(--text)}
+    .bar-track{flex:1;height:5px;border-radius:99px;overflow:visible;position:relative;background:rgba(0,0,0,0.07)}
+    [data-theme="dark"] .bar-track{background:rgba(255,255,255,0.07)}
+    .bar-fill{height:100%;border-radius:99px;transition:width .22s cubic-bezier(.4,0,.2,1)}
+    .axis-x .bar-fill{background:var(--teal)}.axis-y .bar-fill{background:var(--violet)}.axis-z .bar-fill{background:var(--amber)}
+    .temp-card{padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+    .temp-label{font-size:0.62rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .temp-big{font-size:2.4rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--amber);line-height:1}
+    .temp-unit{font-size:0.95rem;color:var(--muted);vertical-align:super}
+    .update-ts{font-size:0.6rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:6px}
+
+    /* ── Animations ────────────────────────────────────────────────────────── */
+    .fi{opacity:0;transform:translateY(12px);animation:fi .4s ease forwards}
+    @keyframes fi{to{opacity:1;transform:none}}
+    .fi:nth-child(1){animation-delay:.04s}.fi:nth-child(2){animation-delay:.08s}
+    .fi:nth-child(3){animation-delay:.12s}.fi:nth-child(4){animation-delay:.16s}
+    .fi:nth-child(5){animation-delay:.20s}
+
+    /* ── Responsive ────────────────────────────────────────────────────────── */
+    @media(max-width:900px){
+      .asl-hero{flex-direction:column}.asl-letter-card{flex:none}
+      .finger-grid{grid-template-columns:repeat(3,1fr)}
+      .bottom-row{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){.finger-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:700px){.hdr-right{gap:5px}}
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ───────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="brand">
+      <h1><span data-i18n="brand">ASL</span> <span class="hi" data-i18n="tutor">TUTOR</span> <span data-i18n="glove">GLOVE</span></h1>
+      <div class="sub" data-i18n="subtitle">5-Finger Flex + MPU6050 · localhost:5000</div>
+    </div>
+
+    <div class="hdr-right">
+
+      <!-- Language + Theme strip -->
+      <div class="control-strip">
+        <button class="tab-btn active" id="langEN" onclick="setLang('en')">EN</button>
+        <button class="tab-btn" id="langTA" onclick="setLang('ta')">தமிழ்</button>
+        <div class="tab-sep"></div>
+        <button class="tab-btn active" id="themeLight" onclick="setTheme('light')">&#9788;</button>
+        <button class="tab-btn" id="themeDark" onclick="setTheme('dark')">&#9790;</button>
+      </div>
+
+      <!-- Port selector -->
+      <div class="port-box">
+        <span class="port-label-txt" data-i18n="port">PORT</span>
+        <select class="port-sel" id="portSel"><option value="">-- select --</option></select>
+        <button class="btn btn-ref" id="btnRef" title="Refresh">&#x21BB;</button>
+        <button class="btn btn-conn" id="btnConn" data-i18n="connect">Connect</button>
+        <button class="btn btn-disc" id="btnDisc" data-i18n="disconnect">Disconnect</button>
+      </div>
+
+      <!-- Status badge -->
+      <div class="badge disconnected" id="badge">
+        <span class="dot"></span><span id="badgeTxt" data-i18n="disconnected">Disconnected</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ── ASL Hero ──────────────────────────────────────────────────────────── -->
+  <div class="asl-hero fi">
+    <div class="asl-letter-card card">
+      <div class="asl-label" data-i18n="detectedSign">Detected Sign</div>
+      <div class="asl-big unknown" id="aslLetter">?</div>
+      <div class="asl-conf" data-i18n-tpl="confidence">Confidence: <span id="aslConf">0</span>%</div>
+    </div>
+    <div class="hand-card card">
+      <div class="hand-title" data-i18n="handBend">Hand Bend — Live</div>
+      <div class="fingers-visual">
+        <div class="finger-col fc-thumb">
+          <div class="finger-bar-track"><div class="finger-bar-fill" id="hb-thumb" style="height:0%"></div></div>
+          <div class="finger-val" id="hv-thumb">0</div>
+          <div class="finger-name" data-i18n="thumb">Thumb</div>
+        </div>
+        <div class="finger-col fc-index">
+          <div class="finger-bar-track"><div class="finger-bar-fill" id="hb-index" style="height:0%"></div></div>
+          <div class="finger-val" id="hv-index">0</div>
+          <div class="finger-name" data-i18n="index">Index</div>
+        </div>
+        <div class="finger-col fc-middle">
+          <div class="finger-bar-track"><div class="finger-bar-fill" id="hb-middle" style="height:0%"></div></div>
+          <div class="finger-val" id="hv-middle">0</div>
+          <div class="finger-name" data-i18n="middle">Middle</div>
+        </div>
+        <div class="finger-col fc-ring">
+          <div class="finger-bar-track"><div class="finger-bar-fill" id="hb-ring" style="height:0%"></div></div>
+          <div class="finger-val" id="hv-ring">0</div>
+          <div class="finger-name" data-i18n="ring">Ring</div>
+        </div>
+        <div class="finger-col fc-pinky">
+          <div class="finger-bar-track"><div class="finger-bar-fill" id="hb-pinky" style="height:0%"></div></div>
+          <div class="finger-val" id="hv-pinky">0</div>
+          <div class="finger-name" data-i18n="pinky">Pinky</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 5 Finger Cards ────────────────────────────────────────────────────── -->
+  <div class="finger-grid">
+    <div class="f-card card fc-thumb fi">
+      <div class="f-name" data-i18n="thumb">Thumb</div>
+      <div class="f-raw" id="v-thumb">—</div>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 64" preserveAspectRatio="none">
+          <path class="arc-track" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke-width="5"/>
+          <path class="arc-fill" id="arc-thumb" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke="var(--teal)" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/>
+        </svg>
+        <span class="arc-min">0</span><span class="arc-max">1023</span>
+      </div>
+    </div>
+    <div class="f-card card fc-index fi">
+      <div class="f-name" data-i18n="index">Index</div>
+      <div class="f-raw" id="v-index">—</div>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 64" preserveAspectRatio="none">
+          <path class="arc-track" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke-width="5"/>
+          <path class="arc-fill" id="arc-index" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke="var(--violet)" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/>
+        </svg>
+        <span class="arc-min">0</span><span class="arc-max">1023</span>
+      </div>
+    </div>
+    <div class="f-card card fc-middle fi">
+      <div class="f-name" data-i18n="middle">Middle</div>
+      <div class="f-raw" id="v-middle">—</div>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 64" preserveAspectRatio="none">
+          <path class="arc-track" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke-width="5"/>
+          <path class="arc-fill" id="arc-middle" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke="var(--blue)" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/>
+        </svg>
+        <span class="arc-min">0</span><span class="arc-max">1023</span>
+      </div>
+    </div>
+    <div class="f-card card fc-ring fi">
+      <div class="f-name" data-i18n="ring">Ring</div>
+      <div class="f-raw" id="v-ring">—</div>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 64" preserveAspectRatio="none">
+          <path class="arc-track" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke-width="5"/>
+          <path class="arc-fill" id="arc-ring" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke="var(--pink)" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/>
+        </svg>
+        <span class="arc-min">0</span><span class="arc-max">1023</span>
+      </div>
+    </div>
+    <div class="f-card card fc-pinky fi">
+      <div class="f-name" data-i18n="pinky">Pinky</div>
+      <div class="f-raw" id="v-pinky">—</div>
+      <div class="arc-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 64" preserveAspectRatio="none">
+          <path class="arc-track" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke-width="5"/>
+          <path class="arc-fill" id="arc-pinky" d="M10,60 A90,55 0 0,1 190,60" fill="none" stroke="var(--amber)" stroke-width="5" stroke-dasharray="220" stroke-dashoffset="220"/>
+        </svg>
+        <span class="arc-min">0</span><span class="arc-max">1023</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── IMU + Temperature ─────────────────────────────────────────────────── -->
+  <div class="bottom-row">
+    <div class="imu-card card fi">
+      <div class="sec-title" data-i18n="accel">Accelerometer (m/s²)</div>
+      <div class="axis-row axis-x">
+        <span class="ax-letter">X</span>
+        <span class="ax-val" id="ax">0.000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-ax" style="width:50%"></div></div>
+      </div>
+      <div class="axis-row axis-y">
+        <span class="ax-letter">Y</span>
+        <span class="ax-val" id="ay">0.000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-ay" style="width:50%"></div></div>
+      </div>
+      <div class="axis-row axis-z">
+        <span class="ax-letter">Z</span>
+        <span class="ax-val" id="az">0.000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-az" style="width:50%"></div></div>
+      </div>
+    </div>
+
+    <div class="imu-card card fi">
+      <div class="sec-title" data-i18n="gyro">Gyroscope (rad/s)</div>
+      <div class="axis-row axis-x">
+        <span class="ax-letter">X</span>
+        <span class="ax-val" id="gx">0.0000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-gx" style="width:50%"></div></div>
+      </div>
+      <div class="axis-row axis-y">
+        <span class="ax-letter">Y</span>
+        <span class="ax-val" id="gy">0.0000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-gy" style="width:50%"></div></div>
+      </div>
+      <div class="axis-row axis-z">
+        <span class="ax-letter">Z</span>
+        <span class="ax-val" id="gz">0.0000</span>
+        <div class="bar-track"><div class="bar-fill" id="bar-gz" style="width:50%"></div></div>
+      </div>
+    </div>
+
+    <div class="temp-card card fi">
+      <div>
+        <div class="temp-label" data-i18n="environment">Environment</div>
+        <div style="font-size:1.5rem;margin-bottom:4px">&#127777;</div>
+        <div class="temp-big"><span id="temp">—</span><span class="temp-unit">°C</span></div>
+      </div>
+      <div class="update-ts" id="ts" data-i18n="waiting">Waiting...</div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── i18n strings ─────────────────────────────────────────────────────────────
+const STRINGS = {
+  en: {
+    brand:'ASL', tutor:'TUTOR', glove:'GLOVE',
+    subtitle:'5-Finger Flex + MPU6050 · localhost:5000',
+    port:'PORT', connect:'Connect', disconnect:'Disconnect',
+    disconnected:'Disconnected', connected:'Connected', live:'LIVE',
+    connecting:'Connecting...', noPort:'No Port',
+    detectedSign:'Detected Sign',
+    confidence:'Confidence: {conf}%',
+    handBend:'Hand Bend — Live',
+    thumb:'Thumb', index:'Index', middle:'Middle', ring:'Ring', pinky:'Pinky',
+    accel:'Accelerometer (m/s²)', gyro:'Gyroscope (rad/s)',
+    environment:'Environment', waiting:'Waiting...',
+    lastUpdated:'Last updated: {t}',
+  },
+  ta: {
+    brand:'ASL', tutor:'டியூட்டர்', glove:'கையுறை',
+    subtitle:'5-விரல் ஃப்ளெக்ஸ் + MPU6050 · localhost:5000',
+    port:'போர்ட்', connect:'இணை', disconnect:'துண்டி',
+    disconnected:'துண்டிக்கப்பட்டது', connected:'இணைக்கப்பட்டது', live:'நேரடி',
+    connecting:'இணைக்கிறது...', noPort:'போர்ட் இல்லை',
+    detectedSign:'கண்டறியப்பட்ட சைகை',
+    confidence:'நம்பிக்கை: {conf}%',
+    handBend:'கை வளைவு — நேரடி',
+    thumb:'கட்டை விரல்', index:'ஆள்காட்டி', middle:'நடு விரல்', ring:'மோதிர விரல்', pinky:'சிறு விரல்',
+    accel:'முடுக்கமானி (m/s²)', gyro:'சுழல்மானி (rad/s)',
+    environment:'சூழல்', waiting:'காத்திருக்கிறது...',
+    lastUpdated:'கடைசி புதுப்பிப்பு: {t}',
+  }
+};
+
+let currentLang  = 'en';
+let currentConf  = 0;
+let lastTs       = 0;
+
+function applyLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute('data-lang', lang);
+  const S = STRINGS[lang];
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (S[key] !== undefined) el.textContent = S[key];
+  });
+
+  // Confidence (has dynamic part)
+  updateConfDisplay(currentConf);
+
+  // Update timestamp
+  if (lastTs) updateTs(lastTs);
+
+  // Update badge text based on current status
+  const badge = document.getElementById('badge');
+  const cls   = badge.className.replace('badge','').trim();
+  const statusKey = {live:'live',connected:'connected',connecting:'connecting',disconnected:'disconnected',no_port:'noPort'}[cls] || 'disconnected';
+  document.getElementById('badgeTxt').textContent = S[statusKey] || cls;
+
+  // Lang buttons
+  document.getElementById('langEN').className = 'tab-btn' + (lang==='en'?' active':'');
+  document.getElementById('langTA').className = 'tab-btn' + (lang==='ta'?' active':'');
+}
+
+function setLang(lang) { applyLang(lang); }
+
+function updateConfDisplay(conf) {
+  currentConf = conf;
+  const tpl = STRINGS[currentLang].confidence;
+  const el  = document.querySelector('.asl-conf');
+  if (el) el.innerHTML = tpl.replace('{conf}', `<span id="aslConf">${conf}</span>`);
+}
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeLight').className = 'tab-btn' + (theme==='light'?' active':'');
+  document.getElementById('themeDark').className  = 'tab-btn' + (theme==='dark'?' active':'');
+  localStorage.setItem('asl-theme', theme);
+}
+
+// Restore saved theme
+const savedTheme = localStorage.getItem('asl-theme') || 'light';
+setTheme(savedTheme);
+
+// ── Port selector ─────────────────────────────────────────────────────────────
+const sel  = document.getElementById('portSel');
+const bRef = document.getElementById('btnRef');
+const bCon = document.getElementById('btnConn');
+const bDis = document.getElementById('btnDisc');
+
+async function loadPorts() {
+  bRef.textContent = '...'; bRef.disabled = true;
+  try {
+    const ports = await (await fetch('/api/ports')).json();
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- select port --</option>';
+    ports.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.device;
+      o.textContent = p.device + (p.description && p.description !== p.device ? '  (' + p.description + ')' : '');
+      sel.appendChild(o);
+    });
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    if (!ports.length) sel.innerHTML = '<option value="">No ports found</option>';
+  } catch(e) { sel.innerHTML = '<option value="">Error</option>'; }
+  bRef.textContent = '\u21BB'; bRef.disabled = false;
+}
+
+async function connect() {
+  const port = sel.value;
+  if (!port) { alert(currentLang==='ta'?'முதலில் ஒரு போர்ட் தேர்ந்தெடுக்கவும்':'Select a port first.'); return; }
+  bCon.disabled = true; bCon.textContent = STRINGS[currentLang].connecting;
+  setBadge('connecting');
+  await fetch('/api/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({port})});
+  bCon.disabled = false; bCon.textContent = STRINGS[currentLang].connect;
+}
+async function disconnect() {
+  bDis.disabled = true;
+  await fetch('/api/disconnect',{method:'POST'});
+  bDis.disabled = false; setBadge('disconnected');
+}
+
+bRef.addEventListener('click', loadPorts);
+bCon.addEventListener('click', connect);
+bDis.addEventListener('click', disconnect);
+loadPorts();
+
+// ── Status badge ─────────────────────────────────────────────────────────────
+const STATUS_KEY = {live:'live',connected:'connected',connecting:'connecting',disconnected:'disconnected',no_port:'noPort'};
+function setBadge(s) {
+  const b    = document.getElementById('badge');
+  const cls  = {live:'live',connected:'live',connecting:'connecting',disconnected:'disconnected',no_port:'disconnected'}[s]||'disconnected';
+  b.className = 'badge ' + cls;
+  document.getElementById('badgeTxt').textContent = STRINGS[currentLang][STATUS_KEY[s]||'disconnected'] || s;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const ARC = 220;
+function setArc(id,val,min,max){
+  const pct = Math.max(0,Math.min(1,(val-min)/(max-min)));
+  document.getElementById(id).style.strokeDashoffset = ARC*(1-pct);
+}
+function setBar(id,val,absMax){
+  const pct = 50+(val/absMax)*50;
+  document.getElementById(id).style.width = Math.max(1,Math.min(99,pct))+'%';
+}
+function setHandBar(id,pct){
+  document.getElementById(id).style.height = Math.max(2,Math.min(100,pct))+'%';
+}
+function relTime(ts){
+  const d = Math.round(Date.now()/1000-ts);
+  if(d<2)  return currentLang==='ta'?'இப்போதுதான்':'just now';
+  if(d<60) return d+(currentLang==='ta'?' வினாடிகள் முன்':'s ago');
+  return Math.round(d/60)+(currentLang==='ta'?' நிமிடங்கள் முன்':'m ago');
+}
+function updateTs(ts){
+  lastTs = ts;
+  const tpl = STRINGS[currentLang].lastUpdated;
+  document.getElementById('ts').textContent = tpl.replace('{t}', relTime(ts));
+}
+
+// ── Letter animation ──────────────────────────────────────────────────────────
+let prevLetter = '?';
+
+// ── SSE ───────────────────────────────────────────────────────────────────────
+const es = new EventSource('/stream');
+es.onmessage = e => {
+  const d = JSON.parse(e.data);
+
+  // Fingers
+  ['thumb','index','middle','ring','pinky'].forEach(f => {
+    const val = d[f]||0, pct = d[f+'_pct']||0;
+    document.getElementById('v-'+f).textContent = val;
+    setArc('arc-'+f, val, 0, 1023);
+    setHandBar('hb-'+f, pct);
+    document.getElementById('hv-'+f).textContent = val;
+  });
+
+  // ASL letter
+  const letter = d.letter||'?';
+  const conf   = d.confidence||0;
+  const bigEl  = document.getElementById('aslLetter');
+  if(letter !== prevLetter){
+    bigEl.style.transform='scale(0.7)'; bigEl.style.opacity='0';
+    setTimeout(()=>{
+      bigEl.textContent = letter;
+      bigEl.className   = 'asl-big'+(letter==='?'?' unknown':'');
+      bigEl.style.transform='scale(1)'; bigEl.style.opacity='1';
+    },150);
+    prevLetter = letter;
+  }
+  bigEl.style.transition='all .25s ease';
+  updateConfDisplay(conf);
+
+  // IMU
+  ['ax','ay','az'].forEach(k=>{ document.getElementById(k).textContent=d[k].toFixed(3); });
+  setBar('bar-ax',d.ax,78.4); setBar('bar-ay',d.ay,78.4); setBar('bar-az',d.az,78.4);
+  ['gx','gy','gz'].forEach(k=>{ document.getElementById(k).textContent=d[k].toFixed(4); });
+  setBar('bar-gx',d.gx,8.727); setBar('bar-gy',d.gy,8.727); setBar('bar-gz',d.gz,8.727);
+
+  // Temp
+  document.getElementById('temp').textContent = d.temp.toFixed(1);
+
+  // Status + timestamp
+  setBadge(d.status);
+  if(d.timestamp) updateTs(d.timestamp);
+};
+es.onerror = ()=> setBadge('disconnected');
+
+// Apply default language
+applyLang('en');
+</script>
+</body>
+</html>
